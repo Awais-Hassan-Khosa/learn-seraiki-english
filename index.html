@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seraiki ⇄ English Learner</title>
+<style>
+:root{--bg:#f5f1e6;--card:#fffdf6;--ink:#1f2a1c;--mute:#6b7560;--line:#d9d2bd;--green:#2f6b3a;--gold:#c8962b;--ok:#2f6b3a;--bad:#a63d2f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#141a12;--card:#1d2619;--ink:#eef0e4;--mute:#a3ac95;--line:#33402e;--green:#7fc48a;--gold:#e0b04e;--ok:#7fc48a;--bad:#e08373}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px;font-size:.95rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:10px;min-height:44px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.on{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:bold}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:28px 20px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:8px;width:100%}
+.big{font-size:2rem;line-height:1.2;overflow-wrap:anywhere}
+.hint{color:var(--mute);font-size:.9rem}
+.row{display:flex;gap:8px;margin-top:12px}.row button{flex:1}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{text-align:left}
+.opts .right{border-color:var(--ok);background:var(--ok);color:var(--bg)}
+.opts .wrong{border-color:var(--bad);color:var(--bad)}
+.stats{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;margin-bottom:8px}
+.note{margin-top:22px;padding:12px 14px;border-left:4px solid var(--gold);color:var(--mute);font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Seraiki ⇄ English</h1>
+<p class="sub">Learn everyday words in both directions.</p>
+<div class="bar" role="group" aria-label="Mode">
+<button id="mLearn" class="on">Flashcards</button>
+<button id="mQuiz">Quiz</button>
+<button id="dir">Seraiki → English</button>
+</div>
+<div id="view"></div>
+<p class="note">Starter list for testing. Words are written in Latin letters and should be checked by native Seraiki speakers before anyone relies on them. To add words, edit the WORDS list in the code.</p>
+</main>
+<script>
+// Edit or extend this list: [Seraiki (Latin letters), English]
+var WORDS=[
+["salaam","hello"],["shukriya","thank you"],["haan","yes"],["na","no"],
+["paani","water"],["rotti","bread"],["dudh","milk"],["chaa","tea"],
+["ghar","house"],["amma","mother"],["abba","father"],["changa","good"],
+["kithe","where"],["naan","name"],["ik","one"],["do","two"],["panj","five"],["das","ten"]
+];
+var mode="learn",fromSer=true,i=0,flipped=false,streak=0,best=0,total=0,right=0,q=null,locked=false;
+try{best=parseInt(localStorage.getItem("seraikiBest")||"0",10)||0}catch(e){}
+var view=document.getElementById("view");
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function side(w,ser){return ser?w[0]:w[1]}
+function setBar(){
+document.getElementById("mLearn").className=mode==="learn"?"on":"";
+document.getElementById("mQuiz").className=mode==="quiz"?"on":"";
+document.getElementById("dir").textContent=fromSer?"Seraiki → English":"English → Seraiki";
+}
+function render(){setBar();mode==="learn"?renderLearn():renderQuiz()}
+function renderLearn(){
+var w=WORDS[i];
+var front=side(w,fromSer),back=side(w,!fromSer);
+view.innerHTML='<div class="stats"><span>Card '+(i+1)+' of '+WORDS.length+'</span></div>'+
+'<button class="card" id="flip" aria-live="polite">'+
+'<span class="big">'+esc(flipped?back:front)+'</span>'+
+'<span class="hint">'+(flipped?(fromSer?"English":"Seraiki"):"Tap to reveal the answer")+'</span></button>'+
+'<div class="row"><button id="prev">Previous</button><button id="next">Next</button></div>';
+document.getElementById("flip").onclick=function(){flipped=!flipped;renderLearn()};
+document.getElementById("prev").onclick=function(){i=(i-1+WORDS.length)%WORDS.length;flipped=false;renderLearn()};
+document.getElementById("next").onclick=function(){i=(i+1)%WORDS.length;flipped=false;renderLearn()};
+}
+function newQ(){
+var idx=Math.floor(Math.random()*WORDS.length),opts=[idx];
+while(opts.length<4){var r=Math.floor(Math.random()*WORDS.length);if(opts.indexOf(r)<0)opts.push(r)}
+opts.sort(function(){return Math.random()-.5});
+q={a:idx,opts:opts};locked=false;
+}
+function renderQuiz(){
+if(!q)newQ();
+var w=WORDS[q.a];
+var h='<div class="stats"><span>Streak '+streak+' (best '+best+')</span><span>'+right+' of '+total+' right</span></div>'+
+'<div class="card"><span class="hint">What does this mean?</span><span class="big">'+esc(side(w,fromSer))+'</span></div><div class="opts">';
+q.opts.forEach(function(o){h+='<button data-o="'+o+'">'+esc(side(WORDS[o],!fromSer))+'</button>'});
+h+='</div><div class="row"><button id="nq" style="display:none">Next question</button></div>';
+view.innerHTML=h;
+var btns=view.querySelectorAll(".opts button");
+btns.forEach(function(b){b.onclick=function(){
+if(locked)return;locked=true;total++;
+var ok=parseInt(b.getAttribute("data-o"),10)===q.a;
+if(ok){right++;streak++;if(streak>best){best=streak;try{localStorage.setItem("seraikiBest",String(best))}catch(e){}}b.className="right"}
+else{streak=0;b.className="wrong";btns.forEach(function(x){if(parseInt(x.getAttribute("data-o"),10)===q.a)x.className="right"})}
+var n=document.getElementById("nq");n.style.display="block";n.focus();
+n.onclick=function(){q=null;renderQuiz()};
+}});
+}
+document.getElementById("mLearn").onclick=function(){mode="learn";render()};
+document.getElementById("mQuiz").onclick=function(){mode="quiz";q=null;render()};
+document.getElementById("dir").onclick=function(){fromSer=!fromSer;flipped=false;q=null;render()};
+render();
+</script>
+</body>
+</html>
