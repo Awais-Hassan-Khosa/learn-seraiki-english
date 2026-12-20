@@ -38,6 +38,7 @@ button.on{background:var(--green);border-color:var(--green);color:var(--bg);font
 <p class="note">Starter lessons for testing. Everything is in Latin letters and should be checked by native Seraiki speakers before anyone relies on it. To add lessons or items, edit the LESSONS list in the code.</p>
 </main>
 <script>
+// Lessons are numbered automatically. Don't type "Lesson 1" in the titles.
 // Each lesson needs a title and at least 4 items. Item format: ["Seraiki","English"]
 var LESSONS=[
 {title:"At the tea stall: sentences",items:[
@@ -60,8 +61,62 @@ var LESSONS=[
 ["mazrat","excuse me"],
 ["lekin","but"],
 ["cup","cup"],
-["bhao","too"],
+["bhao","a lot"]
 ["chota","small"]]}
+var LESSONS=[
+{title:"At the tea stall: sentences",items:[
+["Ustad..","Waiter.."],
+["Cha thadi hy","the tea is cold"],
+["Hunr cha kive hy?","what is the tea like now?"],
+["Thadi hy","it is cold"],
+["Mazrat sain","Oh excuse me"],
+["Ustad hunr cha garm hy","Waiter the tea is good now"],
+["Lekin cup..","But the cup.."],
+["Cup bahao chota hy","the cup is too small"]]},
+{title:"At the tea stall: words",items:[
+["ustad","waiter"],
+["cha","tea"],
+["thadi","cold"],
+["hy","is"],
+["hunr","now"],
+["kive","how"],
+["garm","hot"],
+["mazrat","excuse me"],
+["lekin","but"],
+["cup","cup"],
+["bahao","very / too"],
+["chota","small"]]},
+{title:"At the restaurant",items:[
+["Me bahao thaka khra","I'm very tired"],
+["Ty meko bahao bokh hy","And I'm hungry"],
+["Othan hik restaurant hy","there is a restaurant over there"],
+["O changa hy ya kyna","it is nice or no?"],
+["Haa... Lekin","yes... but..."],
+["Tuhako v bokh hy?","are you also hungry?"],
+["Haa...lekin","yes... but..."],
+["Tusan thaky khare ve?","are you not tired?"],
+["Ha thaka khra lekin restaurant bahao mehnga hy","yes I am but the restaurant is too expensive"]]},
+{title:"At the restaurant: words",items:[
+["me","I"],
+["meko","me"],
+["bahao","very / too"],
+["thaka","tired"],
+["khra","standing (also used as a helper word)"],
+["bokh","hungry"],
+["hik","a / one"],
+["othan","there"],
+["restaurant","restaurant"],
+["hotel","restaurant"],
+["ty","at / and"],
+["changa","nice"],
+["ya","or"],
+["kyna","no"],
+["haa","yes"],
+["lekin","but"],
+["tusan","you"],
+["v","also"],
+["mehnga","expensive"]]}
+];
 ];
 var screen="menu",cur=0,mode="learn",fromSer=true,i=0,flipped=false,order=[],qi=0,score=0,locked=false,scores={};
 try{scores=JSON.parse(localStorage.getItem("seraikiScores")||"{}")||{}}catch(e){scores={}}
@@ -82,7 +137,7 @@ function renderMenu(){
 var h='<div class="bar"><button id="dir">'+dirText()+'</button></div><div class="opts">';
 LESSONS.forEach(function(l,k){
 var s=scores[k],max=Math.min(5,l.items.length);
-h+='<button data-k="'+k+'"><b>'+esc(l.title)+'</b><br><span class="hint">'+l.items.length+' items'+(s!=null?', best '+s+' of '+max:'')+'</span></button>';
+h+='<button data-k="'+k+'"><b>Lesson '+(k+1)+': '+esc(l.title)+'</b><br><span class="hint">'+l.items.length+' items'+(s!=null?', best '+s+' of '+max:'')+'</span></button>';
 });
 view.innerHTML=h+'</div>';
 document.getElementById("dir").onclick=toggleDir;
@@ -94,7 +149,7 @@ function renderLesson(){
 view.innerHTML='<div class="bar"><button id="back">All lessons</button>'+
 '<button id="mLearn" class="'+(mode==="learn"?"on":"")+'">Flashcards</button>'+
 '<button id="mQuiz" class="'+(mode==="quiz"?"on":"")+'">Quiz</button>'+
-'<button id="dir">'+dirText()+'</button></div><h2>'+esc(LESSONS[cur].title)+'</h2><div id="body"></div>';
+'<button id="dir">'+dirText()+'</button></div><h2>Lesson '+(cur+1)+': '+esc(LESSONS[cur].title)+'</h2><div id="body"></div>';
 document.getElementById("back").onclick=function(){screen="menu";render()};
 document.getElementById("mLearn").onclick=function(){mode="learn";i=0;flipped=false;renderLesson()};
 document.getElementById("mQuiz").onclick=function(){mode="quiz";startQuiz();renderLesson()};
